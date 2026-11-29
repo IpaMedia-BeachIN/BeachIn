@@ -272,7 +272,8 @@ interface DemoDataValue {
   /** Spese di consegna all'ombrellone per gli ordini dall'app (€, 0 = gratis); il ritiro al banco è sempre senza spese. */
   costoConsegna: number
   impostaCostoConsegna: (euro: number) => void
-  avanzaComanda: (id: string) => void
+  /** Passa allo stato successivo, o direttamente a `a` (bar a un tocco: Da fare → Pronta). */
+  avanzaComanda: (id: string, a?: StatoComanda) => void
   annullaComanda: (id: string) => void
 
   // Comande del ristorante: dal cameriere o dal tablet al tavolo → cucina
@@ -980,10 +981,10 @@ export function DemoDataProvider({ children, pagina }: { children: ReactNode; pa
     setComande((prev) => [comanda, ...prev])
     return comanda
   }, [])
-  const avanzaComanda = useCallback((id: string) => {
+  const avanzaComanda = useCallback((id: string, a?: StatoComanda) => {
     setComande((prev) =>
       prev.map((c) =>
-        c.id === id ? { ...c, stato: SUCCESSIVO[c.stato] } : c
+        c.id === id ? { ...c, stato: a ?? SUCCESSIVO[c.stato] } : c
       )
     )
   }, [])
