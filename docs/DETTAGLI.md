@@ -257,6 +257,16 @@ Personale, **Eventi**, **Sito** (gestionale) + **SitoAnteprima** (sito pubblico)
   pronta = Pronte, ultime 12 non incassate); al bar niente X sulle comande dei tavoli. `CodaBar compatta` = elenco unico in Comande. Dove: scheda **Monitor Bar** in `/sala?tab=bar` (voce "Monitor Bar" nel menu **Bar**, non più sotto Ristorante; badge `bar`), quarta scheda dell'app
   `/salaapp`, e al posto della coda nella pagina Comande quando il modulo è attivo (`<CodaBar compatta suoni />`).
 
+- **Bar a un tocco** (26/11/2026, incontro LDP): al Monitor Bar due colonne **Da fare → Pronte**; tavoli e ombrelloni hanno un solo
+  tasto **Pronta** (`ComandaCard rapida` → `avanzaComanda(id, 'pronta')`; `azioniTavolo(..., rapida)` segna pronte le righe chiamate da
+  fare). Niente più «Prendi in carico»/«Inizia preparazione» al bar (il cliente in ComandApp vede Inviata → Pronta). Cucina invariata.
+- **Stampa scontrini cucina/bar** (`src/lib/stampaComanda.ts`): tasto stampante su ogni scheda e **Stampa automatica ON/OFF**
+  nell'intestazione di Cucina e Monitor Bar, salvata **per dispositivo** (localStorage `beachin.stampa.auto.<reparto>`, stampati in
+  `beachin.stampa.fatte.<reparto>`: id → ultima uscita stampata). Scontrino 80 mm all'arrivo (uscite non chiamate «aspetta il via») e uno
+  per ogni «via» successivo; accendendola niente arretrati, mai comande di oltre 3 ore. Stampa da iframe nascosto: silenziosa solo con
+  Chrome avviato con `--kiosk-printing` e la termica come predefinita (altrimenti si apre la finestra di stampa). Niente server di stampa:
+  per stampanti di rete senza PC (Epson Server Direct Print / Star CloudPRNT) servirà una Edge Function.
+
 ## QR tavoli e scelta tavolo per zona (ott 2026)
 - **Scelta del tavolo per zona** (`src/pages/sala/TavoliPerZona.tsx`): cameriere e avvio tablet self usano i tavoli del
   giorno (`tavoliDelGiorno(config.oggi)`, gli stessi di Ristorante → Tavoli) divisi per le zone di `lib/zoneTavoli.ts`.
@@ -316,6 +326,10 @@ Personale, **Eventi**, **Sito** (gestionale) + **SitoAnteprima** (sito pubblico)
   (stesso listino e stessa grafica: foto spritz / ombrelloni), lavagnetta pineta `#2F6B4F` (tramonto).
 - **Foto listino bar**: `ArticoloBar.foto` (colonna `articoli_bar.foto`, migrazione `0023_foto_bar.sql`), Unsplash libere per
   tutte le 60 voci (`fotoBar` in `seed/bar.ts`); il gestore le cambia da Bar → Listino (miniatura cliccabile).
+- **Menu letto ad alta voce** (non vedenti, nov 2026): `components/menu/LettoreMenu.tsx`, sintesi vocale del browser
+  (Web Speech API, gratis, niente server). Una sezione alla volta (nome, prezzo "4 euro e 50", descrizione), passa da sola
+  alla successiva; tasti grandi pausa/indietro/avanti/stop e "Più lento". In Ombrellone dell'app clienti e in `/menu`
+  (5 lingue). Funzionalità `sito.voce` (Impostazioni → Moduli → Sito). Stepper con aria-label col nome della voce.
 
 ## App clienti (`/comandapp`, ott 2026)
 - **Nome e icona** (nov 2026): "Lido dei Pini App" col logo del lido (manifest, favicon `lido-favicon.*`, icone `comandapp-icon-*`). Le anteprime link leggono l'HTML statico: `scripts/pagina-comandapp.mjs` (dopo `vite build`) crea `dist/comandapp.html` con titolo, favicon e meta og/twitter (immagine `comandapp-og.png`, URL assoluto da `SITO_URL`, default beachin.pages.dev). Cloudflare la serve su `/comandapp`, Vercel via rewrite; in produzione Caddy deve servire `{path}.html` prima di `index.html`.
@@ -328,6 +342,12 @@ Personale, **Eventi**, **Sito** (gestionale) + **SitoAnteprima** (sito pubblico)
   petrolio). Eventi in card con foto grande e data in sovrimpressione. Titoli sans con parola `accento` in petrolio.
   Colori `carta/laguna/corallo/rosa/cielo` in `tailwind.config.js`. Form ristorante ed EventoModal restano quelli di `SitoAnteprima`.
 - **Ombrellone** = vecchia ComandApp (login demo, ordini, stato); la barra "Ordina" sta sopra la nav.
+- **Ritiro al banco** (nov 2026, migrazione 0036): sopra "Ordina" il cliente sceglie **All'ombrellone** (+ spese di consegna) o
+  **Ritiro al banco** (senza spese; scelta ricordata in `beachin.comandapp.ritiro`). `Comanda.ritiro` / `Comanda.consegna` (colonne
+  `ritiro`, `consegna` di `beachin.comande`, consegna già nel `totale`). Spese in `sito_contenuti` riga `consegna_ombrellone` `{costo}`
+  (default 2 €, `costoConsegna`/`impostaCostoConsegna`), modificabili in Bar → Listino da chi ha permesso `bar` 2 (policy "bar consegna").
+  Al bar `ComandaCard` mostra la fascia gialla "Ritiro al banco · non consegnare" e il tasto "Pronta al banco"; il cliente legge
+  "passa a ritirarlo al banco".
 - **Prenota** Ristorante/Eventi riusa `FormRistorante`, `EventoModal`, `Sospese` esportati da `SitoAnteprima` (stessi flussi
   del sito, rispetta `canaliPrenotazione`). `FormRistorante` ora parte da `config.oggi` (ristorante aperto tutto l'anno).
 - **News** (`notizie`: `pubblicaNotizia/modificaNotizia/eliminaNotizia`, `fissata` = in evidenza, foto su Storage) e
