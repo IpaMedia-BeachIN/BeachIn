@@ -41,8 +41,6 @@ export default function MenuPubblico() {
 
       <main className="mx-auto max-w-5xl space-y-12 px-4 pt-16 sm:px-6">
         <p className="text-center font-gesso text-3xl text-[color:var(--acc)]">{uiLingue.menu[lingua]}</p>
-        {voceOn && <LettoreMenu titolo={uiLingue.menu[lingua]} lingua={lingua} className="mx-auto max-w-md"
-          sezioni={sezioniMenu.map((sez) => ({ id: sez.id, nome: nomeSezioneIn(sez, lingua), voci: menu.filter((p) => p.categoria === sez.id).map((p) => ({ nome: nomeIn(p, lingua), prezzo: p.prezzo, descrizione: lingua === 'it' ? p.descrizione : undefined })) })).filter((x) => x.voci.length)} />}
         {sezioniMenu.map((sez, i) => {
           const piatti = menu.filter((p) => p.categoria === sez.id)
           if (!piatti.length) return null

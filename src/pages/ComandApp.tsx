@@ -450,7 +450,6 @@ function Area({ utente }: { utente: Utente }) {
 
       {tab === 'ordina' && (articoli.length === 0 ? <p className={vuoto}>Il bar non ha articoli disponibili al momento.</p> : (
         <>
-          {voceOn && <LettoreMenu titolo="Menu del bar" className="mb-3" sezioni={categorie.map((c) => ({ id: c.id, nome: c.nome, voci: articoli.filter((a) => a.categoria === c.id).map((a) => ({ nome: a.nome, prezzo: a.prezzoVendita })) }))} />}
           <ChipSezioni sezioni={categorie} attiva={cat} onScegli={vai} className="sticky top-[57px] z-10 -mx-4 bg-[#F6EFE3]/95 px-4 py-2 backdrop-blur" />
           <div className="mt-4 space-y-10">
             {categorie.map((c, i) => (
