@@ -7,12 +7,13 @@
  * mare per il ristorante, spritz al tramonto per bar e ombrellone (stesso listino, stessa grafica), pineta per la lavagna.
  */
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { Minus, Pencil, Plus, Send, Timer, UtensilsCrossed, X } from 'lucide-react'
+import { Minus, Pencil, Plus, Send, Square, Timer, UtensilsCrossed, Volume2, X } from 'lucide-react'
 import { fotoSito, logoLido } from '@/assets/sito'
 import { config } from '@/data/config'
 import { euroCent } from '@/lib/formatters'
 import { cn } from '@/lib/cn'
 import { SECONDI_SOSPESO } from '@/hooks/useOrdineInSospeso'
+import type { LetturaPiatto } from '@/components/menu/LettoreMenu'
 
 export type TemaMenu = 'ristorante' | 'bar' | 'ombrellone' | 'lavagnetta'
 
@@ -121,13 +122,22 @@ export interface VoceMenu {
 }
 
 /** Scheda di una voce: foto, nome, descrizione, prezzo e (se si ordina) Aggiungi / quantità. */
-export function SchedaVoce({ v, n = 0, onCambia }: { v: VoceMenu; n?: number; onCambia?: (d: number) => void }) {
+export function SchedaVoce({ v, n = 0, onCambia, lettura }: { v: VoceMenu; n?: number; onCambia?: (d: number) => void; lettura?: LetturaPiatto }) {
+  const parla = lettura?.inLettura === v.id
   return (
     <article className={cn('flex gap-4 rounded-3xl bg-[#FFFCF6] p-3 shadow-[0_6px_24px_-12px_rgba(59,42,32,0.35)] ring-1 transition',
       n > 0 ? 'ring-2 ring-[color:var(--acc)]' : 'ring-[#3B2A20]/5')}>
       <FotoVoce src={v.foto} className="h-24 w-24 sm:h-28 sm:w-28" />
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
-        <h3 className="font-display text-lg leading-snug">{v.nome}</h3>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-display text-lg leading-snug">{v.nome}</h3>
+          {lettura && (
+            <button type="button" onClick={() => lettura.parla(v.id, v)} aria-label={lettura.etichetta(v.nome, parla)} title={lettura.etichetta(v.nome, parla)}
+              className={cn('grid h-10 w-10 shrink-0 place-content-center rounded-full active:scale-95', parla ? 'bg-[var(--acc)] text-white' : 'bg-[var(--acc-chiaro)] text-[color:var(--acc)]')}>
+              {parla ? <Square className="h-4 w-4" /> : <Volume2 className="h-5 w-5" />}
+            </button>
+          )}
+        </div>
         {v.descrizione && <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#3B2A20]/65">{v.descrizione}</p>}
         {v.dettaglio && <p className="mt-1 text-[10.5px] uppercase tracking-wider text-[#3B2A20]/40">{v.dettaglio}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
