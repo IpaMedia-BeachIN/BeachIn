@@ -27,7 +27,7 @@ import { prezzoLavagna } from '@/components/app/GestioneAppClienti'
 import { EventoModal, FormRistorante, Sospese } from '@/pages/SitoAnteprima'
 import { fotoSito, logoLido } from '@/assets/sito'
 import { PaginaMenu, CopertinaMenu, ChipSezioni, TitoloSezione, SchedaVoce, OrdineInSospeso, GRIGLIA_VOCI } from '@/components/menu/MenuLido'
-import { LettoreMenu } from '@/components/menu/LettoreMenu'
+import { useLetturaPiatto } from '@/components/menu/LettoreMenu'
 import { useOrdineInSospeso } from '@/hooks/useOrdineInSospeso'
 
 type Utente = (typeof UTENTI_COMANDAPP)[number]
@@ -391,7 +391,7 @@ function Login({ onEntra }: { onEntra: (u: Utente) => void }) {
 
 function Area({ utente }: { utente: Utente }) {
   const { comande, inviaComanda, articoliBar, sezioniBar, costoConsegna } = useDemoData()
-  const voceOn = useModuli().funzioneAttiva('sito.voce')
+  const lettura = useLetturaPiatto('it', useModuli().funzioneAttiva('sito.voce'))
   const [tab, setTab] = useState<'ordina' | 'ordini'>('ordina')
   // stesso listino del gestionale (Bar → Listino): solo articoli disponibili, categorie nell'ordine scelto
   const articoli = useMemo(() => articoliBar.filter((a) => a.disponibile !== false), [articoliBar])
@@ -450,7 +450,6 @@ function Area({ utente }: { utente: Utente }) {
 
       {tab === 'ordina' && (articoli.length === 0 ? <p className={vuoto}>Il bar non ha articoli disponibili al momento.</p> : (
         <>
-          {voceOn && <LettoreMenu titolo="Menu del bar" className="mb-3" sezioni={categorie.map((c) => ({ id: c.id, nome: c.nome, voci: articoli.filter((a) => a.categoria === c.id).map((a) => ({ nome: a.nome, prezzo: a.prezzoVendita })) }))} />}
           <ChipSezioni sezioni={categorie} attiva={cat} onScegli={vai} className="sticky top-[57px] z-10 -mx-4 bg-[#F6EFE3]/95 px-4 py-2 backdrop-blur" />
           <div className="mt-4 space-y-10">
             {categorie.map((c, i) => (
@@ -458,7 +457,7 @@ function Area({ utente }: { utente: Utente }) {
                 <TitoloSezione n={i + 1} nome={c.nome} />
                 <div className={GRIGLIA_VOCI}>
                   {articoli.filter((a) => a.categoria === c.id).map((a) => (
-                    <SchedaVoce key={a.id} v={{ id: a.id, nome: a.nome, prezzo: a.prezzoVendita, foto: a.foto }} n={qta[a.id] ?? 0} onCambia={(d) => cambia(a.id, d)} />
+                    <SchedaVoce key={a.id} v={{ id: a.id, nome: a.nome, prezzo: a.prezzoVendita, foto: a.foto }} n={qta[a.id] ?? 0} onCambia={(d) => cambia(a.id, d)} lettura={lettura} />
                   ))}
                 </div>
               </section>
