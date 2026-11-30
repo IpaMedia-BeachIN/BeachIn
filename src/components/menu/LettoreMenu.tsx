@@ -21,6 +21,19 @@ export function prezzoParlato(prezzo: number, lingua: LinguaMenu = 'it') {
   return resto ? `${intero} ${parola}${e ? ` ${e}` : ''} ${String(resto).padStart(2, '0')}` : `${intero} ${parola}`
 }
 
+/**
+ * Voce della lingua giusta. Scarta le voci "Multilingual" (Edge su Windows: es. "Microsoft Giuseppe Multilingual
+ * Online"), che riconoscono da sole la lingua di ogni parola e leggono pezzi di menu in tedesco o inglese.
+ * Preferisce le voci "Natural" di Edge (più naturali), poi quelle installate sul dispositivo.
+ */
+export function sceltaVoce(tutte: SpeechSynthesisVoice[], lingua: LinguaMenu) {
+  const codice = BCP47[lingua].toLowerCase()
+  const lang = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace('_', '-')
+  const adatte = tutte.filter((v) => !/multilingual/i.test(v.name) && (lang(v) === codice || lang(v).startsWith(`${lingua}-`) || lang(v) === lingua))
+  const punti = (v: SpeechSynthesisVoice) => (lang(v) === codice ? 4 : 0) + (/natural/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0)
+  return adatte.sort((a, b) => punti(b) - punti(a))[0]
+}
+
 export const vocePossibile = () => typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
 
 /** Lettura di un piatto alla volta: `parla(id, …)` legge, ritoccare lo stesso id ferma. `inLettura` = id che sta parlando. */
@@ -32,8 +45,7 @@ export function useLetturaPiatto(lingua: LinguaMenu = 'it', attiva = true) {
   useEffect(() => {
     if (!ok) return
     const scegli = () => {
-      const tutte = window.speechSynthesis.getVoices()
-      voce.current = tutte.find((v) => v.lang === BCP47[lingua]) ?? tutte.find((v) => v.lang.toLowerCase().startsWith(lingua))
+      voce.current = sceltaVoce(window.speechSynthesis.getVoices(), lingua)
     }
     scegli()
     window.speechSynthesis.addEventListener?.('voiceschanged', scegli)
