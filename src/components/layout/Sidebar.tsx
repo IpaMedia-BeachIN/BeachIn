@@ -45,7 +45,7 @@ export function Sidebar({ aperta, onChiudi }: SidebarProps) {
   const visibile = (m: ModuloId, permesso?: 'utenti') => (m !== 'panoramica' || conHome) && moduloAttivo(m) && puo(permesso ?? m)
   // e, per le sottovoci, funzionalità attiva per il cliente e permessa al ruolo
   const { ok } = useFunzioni()
-  const figlioVisibile = (f: SottoVoce) => { const id = funzioneDiVoce(f); return visibile(f.modulo, f.permesso) && (!id || ok(id)) }
+  const figlioVisibile = (f: SottoVoce) => { const id = funzioneDiVoce(f); return visibile(f.modulo, f.permesso) && !(f.senza && moduloAttivo(f.senza)) && (!id || ok(id)) }
   const { pathname, search } = useLocation()
   const [aperti, setAperti] = useState<Record<string, boolean>>({})
   const conta = useConteggiNav()
