@@ -161,6 +161,7 @@ Personale, **Eventi**, **Sito** (gestionale) + **SitoAnteprima** (sito pubblico)
   Edge Function: `beachin-push` e `beachin-email` rispondono solo ai trigger del DB (header `x-beachin-segreto`, valore in
   `beachin.segreti_interni`, migrazione 0034); `beachin-interpreta` e `beachin-trascrivi` solo a un utente staff collegato (`e_staff()`).
 - **IPA Monitor**: vista `beachin.monitor_riepilogo` (migrazione 0009, solo conteggi/date, nessun grant ad anon/authenticated) letta dal collettore `ipa-collect` del cruscotto IPA Monitor (schema `ipamonitor` nello stesso progetto Demo IPA).
+  Mail di conferma (migrazione 0033): `beachin.controlla_mail()` via pg_cron ogni 5 min legge gli eventi Brevo (pg_net, risposta letta al giro dopo) e salva in `beachin.mail_controllo` le mail BeachIn accettate da >20 min e mai consegnate/rimbalzate; la vista espone `mail_ferme`, `mail_errori_24h`, `mail_controllate_il`. In `ipa-collect` (v10, fuori da questo repo, copia in project files `ipa-monitor/ipa-collect-index.ts`) `mail_ferme > 0` rende KO le metriche BeachIn → push IPA Monitor dopo due raccolte KO.
   Utenti online (migrazione 0014): `src/lib/presenza.ts` chiama `beachin.monitor_segnale` ogni minuto a pagina visibile se lo staff è collegato → tabella `beachin.presenze_staff`, vista `beachin.monitor_utenti` (nome, ruolo, ultimo accesso, ultima attività) letta dal collettore.
 
 - **Sezione Prenota tolta** (29/10/2026, era `src/pages/Prenotazioni.tsx`, ex app admin): tutto vive nei moduli.
