@@ -29,3 +29,6 @@ logs
 
 # TypeScript build info
 *.tsbuildinfo
+
+# Segreti locali Claude Code / OpenRouter (vedi .envrc.openrouter.example)
+.envrc
